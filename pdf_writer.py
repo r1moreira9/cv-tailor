@@ -34,6 +34,7 @@ def _chave(item_id: str) -> str:
 def montar_documento(cv: CV, sel: dict, contato: list[str]) -> list[tuple[str, str]]:
     """Lista de (tipo, texto) na ordem em que vai aparecer no PDF."""
     textos = {i.id: i.texto for s in cv.secoes for e in s.entradas for i in e.itens}
+    textos.update(sel.get("reescritos", {}))
     partes = [p for p in cv.local_links.split(" | ") if p]
     linha_contato = " | ".join(partes[:1] + contato + partes[1:])
     doc: list[tuple[str, str]] = [

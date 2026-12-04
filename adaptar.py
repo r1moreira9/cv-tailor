@@ -1,7 +1,9 @@
-"""Blocos 2 e 3: escolhe e ordena os bullets do CV mestre e gera o PDF.
+"""Blocos 2, 3 e 4: escolhe e ordena os bullets do CV mestre, reformula as
+frases (com travas de honestidade) e gera o PDF.
 
-O Gemini NÃO escreve texto novo aqui: ele só devolve IDs (exp-1-3 etc.) e o
-código confere se cada ID existe de verdade no CV mestre.
+O Gemini NÃO inventa texto aqui: ele só devolve IDs (exp-1-3 etc.) e o
+código confere se cada ID existe de verdade no CV mestre. As reescritas de
+frases passam pelas travas do reformular.py.
 
 Uso: python adaptar.py data\\vaga_mjv.txt
      python adaptar.py data\\vaga_mjv.txt --reusar   (sem chamar o Gemini)
@@ -19,6 +21,7 @@ from google.genai import types
 from analisar import CV_PATH, VAGA_PATH, _normalizar, _texto, analisar
 from cv_parser import CV, dados_sensiveis, ler_cv
 from pdf_writer import escrever_pdf, montar_documento, verificar_pdf
+from reformular import reformular
 
 load_dotenv()
 
@@ -217,6 +220,13 @@ def mostrar_selecao(cv: CV, sel: dict, motivo: str) -> None:
         print(f"[ATENÇÃO] {aviso}")
 
 
+def mostrar_reescritos(textos: dict, sel: dict) -> None:
+    reescritos = sel.get("reescritos", {})
+    print(f"\nFRASES REFORMULADAS ({len(reescritos)}) - confira antes de enviar:")
+    for i, novo in reescritos.items():
+        print(f"\n  {i}\n  ANTES:  {textos[i]}\n  DEPOIS: {novo}")
+
+
 def main() -> None:
     reusar = "--reusar" in sys.argv
     for caminho in (CV_PATH, VAGA_PATH):
@@ -239,9 +249,9 @@ def main() -> None:
         print("Reusando a seleção salva (nenhuma chamada ao Gemini).")
     else:
         try:
-            print("1/2 Analisando a aderência (Gemini)...")
+            print("1/3 Analisando a aderência (Gemini)...")
             analise = analisar(texto_cv, vaga)
-            print("2/2 Escolhendo e ordenando os bullets (Gemini)...")
+            print("2/3 Escolhendo e ordenando os bullets (Gemini)...")
             conteudo = (
                 f"<cv_com_ids>\n{listar_itens(cv)}\n</cv_com_ids>\n\n"
                 f"<analise>\n{resumir_analise(analise)}\n</analise>\n\n"
@@ -259,6 +269,16 @@ def main() -> None:
             selecao["bullets"][chave] = priorizar(ids, textos, atendidos)
         motivo = str(bruto.get("motivo", ""))
 
+        print("3/3 Reformulando frases (Gemini)...")
+        candidatos = {i: textos[i] for ids in selecao["bullets"].values() for i in ids}
+        try:
+            selecao["reescritos"], extras = reformular(
+                candidatos, resumir_analise(analise), analise.get("gaps", []), chamar_json
+            )
+        except Exception as erro:  # noqa: BLE001 (reformular é opcional)
+            selecao["reescritos"], extras = {}, [f"Reformulação falhou ({erro})."]
+        selecao["avisos"] += extras
+
         SAIDA.parent.mkdir(exist_ok=True)
         SAIDA.write_text(
             json.dumps(
@@ -271,6 +291,7 @@ def main() -> None:
         print(f"Seleção salva em {SAIDA}")
 
     mostrar_selecao(cv, selecao, motivo)
+    mostrar_reescritos(textos, selecao)
 
     doc = montar_documento(cv, selecao, contato)
     destino = Path("output") / f"cv_{VAGA_PATH.stem}.pdf"
