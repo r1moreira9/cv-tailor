@@ -22,3 +22,6 @@ jobs:
 
       - name: Lint com ruff
         run: ruff check .
+
+      - name: Testes com pytest
+        run: pytest -v
