@@ -8,7 +8,7 @@ import re
 import unicodedata
 from collections.abc import Callable
 
-from analisar import _texto
+from cv_tailor.analisar import _texto
 
 SYSTEM_REFORMULAR = """Você reformula frases (bullets) de um CV para uma vaga.
 Você só pode REESCREVER o que já está dito em cada bullet. Nada novo.

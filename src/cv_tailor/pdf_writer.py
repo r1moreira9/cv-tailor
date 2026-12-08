@@ -10,7 +10,7 @@ from pathlib import Path
 from fpdf import FPDF
 from pypdf import PdfReader
 
-from cv_parser import CV
+from cv_tailor.cv_parser import CV
 
 MARGEM = 15
 

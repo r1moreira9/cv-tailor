@@ -1,9 +1,4 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from reformular import _motivo_reprovacao, _perdidas, reformular
+from cv_tailor.reformular import _motivo_reprovacao, _perdidas, reformular
 
 ORIGINAL = "Planejei e executei testes manuais, smoke e regressivos em projetos pessoais."
 

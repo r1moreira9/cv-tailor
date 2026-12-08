@@ -18,10 +18,10 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from analisar import CV_PATH, VAGA_PATH, _normalizar, _texto, analisar
-from cv_parser import CV, dados_sensiveis, ler_cv
-from pdf_writer import escrever_pdf, montar_documento, verificar_pdf
-from reformular import reformular
+from cv_tailor.analisar import CV_PATH, VAGA_PATH, _normalizar, _texto, analisar
+from cv_tailor.cv_parser import CV, dados_sensiveis, ler_cv
+from cv_tailor.pdf_writer import escrever_pdf, montar_documento, verificar_pdf
+from cv_tailor.reformular import reformular
 
 load_dotenv()
 
