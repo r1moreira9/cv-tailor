@@ -66,3 +66,21 @@ def test_reformular_resposta_invalida_mantem_originais():
     aceitos, avisos = reformular({"exp-1-1": "texto"}, "resumo", [], lambda s, c: {"reescritos": "lixo"})
     assert aceitos == {}
     assert len(avisos) == 1
+
+LONGO = "Executei testes de API e de regressao no sistema de pagamentos da area financeira do banco."
+
+
+def test_barra_absoluto_novo_frase():
+    novo = "Executei testes de API e de regressao em todas as etapas no sistema de pagamentos da area financeira do banco."
+    assert "absoluta" in _motivo_reprovacao(LONGO, novo, set())
+
+
+def test_barra_absoluto_novo_palavra():
+    novo = "Executei sempre testes de API e de regressao no sistema de pagamentos da area financeira."
+    assert "absoluta" in _motivo_reprovacao(LONGO, novo, set())
+
+
+def test_aprova_absoluto_que_ja_estava_no_original():
+    original = "Executei sempre testes de API e de regressao no sistema de pagamentos da area financeira do banco."
+    novo = "Testes de API e de regressao que executei sempre no sistema de pagamentos da area financeira do banco."
+    assert _motivo_reprovacao(original, novo, set()) is None

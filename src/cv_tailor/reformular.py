@@ -22,7 +22,8 @@ REGRAS OBRIGATÓRIAS:
 6. Mantenha 1 frase, primeira pessoa, passado e tamanho parecido com o original.
 7. Não remova nada que o bullet cite (tipos de teste, cerimônias, papéis, ferramentas). Só reordene e troque palavras.
 8. Se não der para melhorar sem inventar ou sem perder conteúdo, não inclua o ID.
-9. Responda em português do Brasil.
+9. Proibido afirmação absoluta nova: "todas as etapas", "sempre", "da empresa", "100%", "totalmente". Só use se já estiver no bullet.
+10. Responda em português do Brasil.
 
 Responda APENAS com um JSON válido neste formato:
 {
@@ -37,6 +38,10 @@ RESSALVAS = (
 LIMITE_TAMANHO = 1.3
 LIMITE_PERDA = 1
 
+ABSOLUTOS = (
+    "todas as etapas", "todas as", "todos os", "da empresa",
+    "sempre", "100%", "totalmente", "completamente",
+)
 
 def _norm(texto: str) -> str:
     sem = unicodedata.normalize("NFKD", texto)
@@ -68,6 +73,11 @@ def _motivo_reprovacao(original: str, novo: object, gap_palavras: set[str]) -> s
         return "texto vazio"
     if len(novo) > len(original) * LIMITE_TAMANHO:
         return "ficou bem maior que o original"
+    norm_o, norm_n = _norm(original), _norm(novo)
+    for absoluto in ABSOLUTOS:
+        padrao = rf"(?<!\w){re.escape(absoluto)}(?!\w)"
+        if re.search(padrao, norm_n) and not re.search(padrao, norm_o):
+            return f"afirmação absoluta nova '{absoluto}'"
     numeros = set(re.findall(r"\d+", novo)) - set(re.findall(r"\d+", original))
     if numeros:
         return f"número novo {sorted(numeros)}"
@@ -81,7 +91,6 @@ def _motivo_reprovacao(original: str, novo: object, gap_palavras: set[str]) -> s
     achadas = {n for n in novas if _raiz(n) in gaps_raiz}
     if achadas:
         return f"palavra de gap {sorted(achadas)}"
-    norm_o, norm_n = _norm(original), _norm(novo)
     for ressalva in RESSALVAS:
         if ressalva in norm_o and ressalva not in norm_n:
             return f"perdeu a ressalva '{ressalva}'"
