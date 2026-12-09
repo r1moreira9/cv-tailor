@@ -19,6 +19,7 @@ from google.genai import types
 
 from cv_tailor.analisar import CV_PATH, VAGA_PATH, _normalizar, _texto, analisar
 from cv_tailor.cv_parser import CV, dados_sensiveis, ler_cv
+from cv_tailor.entrada import ler_texto_obrigatorio
 from cv_tailor.gemini import criar_cliente, gerar_com_retry
 from cv_tailor.pdf_writer import escrever_pdf, montar_documento, verificar_pdf
 from cv_tailor.reformular import reformular
@@ -234,8 +235,8 @@ def main() -> None:
         if not caminho.exists():
             sys.exit(f"Arquivo não encontrado: {caminho}")
 
-    texto_cv = CV_PATH.read_text(encoding="utf-8")
-    vaga = VAGA_PATH.read_text(encoding="utf-8")
+    texto_cv = ler_texto_obrigatorio(CV_PATH, "CV mestre")
+    vaga = ler_texto_obrigatorio(VAGA_PATH, "vaga")
     if dados_sensiveis(texto_cv):
         sys.exit("Achei e-mail ou telefone no CV mestre. Tire antes de usar a API.")
     contato = ler_contato()  # só entra no PDF; nunca vai para a API

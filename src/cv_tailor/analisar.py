@@ -6,6 +6,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 
+from cv_tailor.entrada import ler_texto_obrigatorio
 from cv_tailor.gemini import criar_cliente, gerar_com_retry
 
 load_dotenv()
@@ -145,8 +146,8 @@ def main() -> None:
         if not caminho.exists():
             sys.exit(f"Arquivo não encontrado: {caminho}")
 
-    cv = CV_PATH.read_text(encoding="utf-8")
-    vaga = VAGA_PATH.read_text(encoding="utf-8")
+    cv = ler_texto_obrigatorio(CV_PATH, "CV mestre")
+    vaga = ler_texto_obrigatorio(VAGA_PATH, "vaga")
 
     try:
         resultado = analisar(cv, vaga)
