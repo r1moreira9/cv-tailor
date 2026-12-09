@@ -73,3 +73,7 @@ output/          PDFs gerados (ignorado pelo git)
 - Depende da cota do plano gratuito do Gemini.
 - A análise de gaps é por palavras-chave e pode dar falso positivo.
 - Não substitui a revisão humana.
+
+## Projetos relacionados
+
+- [bot-vagas](https://github.com/r1moreira9/bot-vagas): filtra as vagas de um canal do Telegram para eu ver só as relevantes.
