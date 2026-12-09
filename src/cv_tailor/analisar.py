@@ -4,8 +4,9 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
 from google.genai import types
+
+from cv_tailor.gemini import criar_cliente, gerar_com_retry
 
 load_dotenv()
 
@@ -46,8 +47,9 @@ Responda APENAS com um JSON válido neste formato:
 
 
 def analisar(cv: str, vaga: str) -> dict:
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    resposta = client.models.generate_content(
+    client = criar_cliente()
+    resposta = gerar_com_retry(
+        client,
         model=os.environ["GEMINI_MODEL"],
         contents=f"<cv_mestre>\n{cv}\n</cv_mestre>\n\n<vaga>\n{vaga}\n</vaga>",
         config=types.GenerateContentConfig(

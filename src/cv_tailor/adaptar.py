@@ -15,11 +15,11 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
 from google.genai import types
 
 from cv_tailor.analisar import CV_PATH, VAGA_PATH, _normalizar, _texto, analisar
 from cv_tailor.cv_parser import CV, dados_sensiveis, ler_cv
+from cv_tailor.gemini import criar_cliente, gerar_com_retry
 from cv_tailor.pdf_writer import escrever_pdf, montar_documento, verificar_pdf
 from cv_tailor.reformular import reformular
 
@@ -49,8 +49,9 @@ Responda APENAS com um JSON válido neste formato:
 
 
 def chamar_json(system: str, conteudo: str) -> dict:
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    resposta = client.models.generate_content(
+    client = criar_cliente()
+    resposta = gerar_com_retry(
+        client,
         model=os.environ["GEMINI_MODEL"],
         contents=conteudo,
         config=types.GenerateContentConfig(
